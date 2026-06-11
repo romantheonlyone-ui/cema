@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>GamePocket — Игры на телефоне</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0e1a;
+      color: #ffffff;
+    }
+
+    .app {
+      max-width: 500px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f1222 0%, #1a1f2f 100%);
+      position: relative;
+      padding-bottom: 70px;
+    }
+
+    /* Хедер с профилем */
+    .header {
+      padding: 20px 20px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15, 18, 34, 0.8);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #ff6b6b, #ffd93d);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .profile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.1);
+      padding: 6px 12px;
+      border-radius: 30px;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .level {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Приветствие и статистика */
+    .welcome {
+      padding: 20px;
+      background: linear-gradient(120deg, #2a1b3d, #1a1f2f);
+      margin: 16px;
+      border-radius: 24px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .welcome h2 {
+      font-size: 20px;
+      margin-bottom: 8px;
+    }
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .stat-card {
+      flex: 1;
+      background: rgba(0,0,0,0.3);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #ffd93d;
+    }
+    .stat-label {
+      font-size: 11px;
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+
+    /* Секция игр */
+    .games-section {
+      padding: 0 16px;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+      padding: 0 4px;
+    }
+    .section-header h3 {
+      font-size: 18px;
+    }
+    .section-header span {
+      font-size: 12px;
+      color: #ffd93d;
+    }
+
+    /* Сетка игр */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .game-card {
+      background: rgba(255,255,255,0.05);
+      border-radius: 20px;
+      padding: 16px 12px;
+      text-align: center;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .game-card:active {
+      transform: scale(0.96);
+      background: rgba(255,255,255,0.1);
+    }
+    .game-icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+    .game-title {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+    .game-score {
+      font-size: 11px;
+      color: #ffd93d;
+    }
+    .play-badge {
+      background: #ff6b6b;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 8px auto 0;
+      font-size: 12px;
+    }
+
+    /* Трекер достижений */
+    .achievements {
+      background: rgba(0,0,0,0.3);
+      border-radius: 24px;
+      padding: 16px;
+      margin: 0 16px 20px;
+    }
+    .achievement-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .achievement-icon {
+      font-size: 28px;
+    }
+    .achievement-info {
+      flex: 1;
+    }
+    .achievement-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .achievement-desc {
+      font-size: 11px;
+      opacity: 0.6;
+    }
+    .achievement-progress {
+      width: 60px;
+      text-align: right;
+      font-size: 13px;
+      color: #ffd93d;
+    }
+
+    /* Нижняя навигация */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      max-width: 500px;
+      width: 100%;
+      background: rgba(15, 18, 34, 0.95);
+      backdrop-filter: blur(20px);
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 20px 25px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      z-index: 10;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: #8e9bb5;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .nav-item.active {
+      color: #ffd93d;
+    }
+    .nav-icon {
+      font-size: 24px;
+    }
+
+    /* Модальное окно игры */
+    .game-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.95);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.2s;
+    }
+    .game-modal.open {
+      visibility: visible;
+      opacity: 1;
+    }
+    .game-container {
+      background: linear-gradient(135deg, #1e243b, #0f1222);
+      border-radius: 48px;
+      padding: 24px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .game-container h3 {
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+    .game-play-area {
+      background: #0a0e1a;
+      border-radius: 24px;
+      padding: 30px 20px;
+      margin: 20px 0;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .clicker-score {
+      font-size: 48px;
+      font-weight: 800;
+      color: #ffd93d;
+    }
+    .clicker-btn {
+      background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+      border: none;
+      width: 120px;
+      height: 120px;
+      border-radius: 60px;
+      font-size: 48px;
+      cursor: pointer;
+      transition: 0.05s linear;
+      box-shadow: 0 10px 30px rgba(255,107,107,0.3);
+    }
+    .clicker-btn:active {
+      transform: scale(0.92);
+    }
+    .close-game {
+      margin-top: 20px;
+      background: rgba(255,255,255,0.1);
+      border: none;
+      padding: 12px 30px;
+      border-radius: 40px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .achievement-pop {
+      position: fixed;
+      top: 80px;
+      left: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, #ffd93d, #ff8e53);
+      color: #1a1f2f;
+      padding: 12px;
+      border-radius: 60px;
+      text-align: center;
+      font-weight: bold;
+      z-index: 1100;
+      transform: translateY(-100px);
+      transition: 0.3s;
+      opacity: 0;
+    }
+    .achievement-pop.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo">🎮 GamePocket</div>
+    <div class="profile">
+      <div class="avatar">👤</div>
+      <div class="level">Lv.3</div>
+    </div>
+  </div>
+
+  <div class="welcome">
+    <h2>Привет, Игрок!</h2>
+    <p style="font-size: 13px; opacity: 0.8;">Готов прокачать свой скилл? 🎯</p>
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-value" id="totalScore">0</div>
+        <div class="stat-label">Всего очков</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="gamesPlayed">0</div>
+        <div class="stat-label">Сыграно игр</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="achievementsCount">0</div>
+        <div class="stat-label">Достижений</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="games-section">
+    <div class="section-header">
+      <h3>🎲 Популярные игры</h3>
+      <span>Всего 3 ➔</span>
+    </div>
+    <div class="games-grid" id="gamesGrid"></div>
+  </div>
+
+  <div class="achievements">
+    <div class="section-header" style="margin-bottom: 12px;">
+      <h3>🏆 Достижения</h3>
+      <span>прогресс</span>
+    </div>
+    <div id="achievementsList"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <button class="nav-item active" data-nav="games">🎮<span>Игры</span></button>
+    <button class="nav-item" data-nav="profile">👤<span>Профиль</span></button>
+    <button class="nav-item" data-nav="rating">🏅<span>Рейтинг</span></button>
+  </div>
+</div>
+
+<!-- Модалка для игры -->
+<div id="gameModal" class="game-modal">
+  <div class="game-container">
+    <h3 id="modalGameTitle">Кликер</h3>
+    <div class="game-play-area" id="gamePlayArea"></div>
+    <button class="close-game" id="closeGameBtn">Закрыть</button>
+  </div>
+</div>
+
+<div id="achievementToast" class="achievement-pop">🏆 Достижение получено!</div>
+
+<script>
+  // Данные игр
+  const games = [
+    { id: 0, name: "Кликер ⚡", icon: "🖱️", description: "Нажимай быстрее!", basePoints: 1 },
+    { id: 1, name: "Угадай число 🔢", icon: "🎲", description: "Угадай от 1 до 10", basePoints: 5 },
+    { id: 2, name: "Камень-ножницы ✂️", icon: "🤜", description: "Победи бота", basePoints: 10 }
+  ];
+
+  // Статистика игрока
+  let playerStats = {
+    totalScore: 0,
+    gamesPlayed: 0,
+    clickerHighScore: 0,
+    guessWins: 0,
+    rpsWins: 0
+  };
+
+  // Достижения
+  let achievements = [
+    { id: 0, name: "Новичок", desc: "Сыграть 1 игру", icon: "🌟", required: 1, type: "gamesPlayed", current: 0, unlocked: false },
+    { id: 1, name: "Любитель кликов", desc: "Набрать 50 очков в Кликере", icon: "👆", required: 50, type: "clickerScore", current: 0, unlocked: false },
+    { id: 2, name: "Ясновидящий", desc: "Выиграть в Угадайку 3 раза", icon: "🔮", required: 3, type: "guessWins", current: 0, unlocked: false },
+    { id: 3, name: "Непобедимый", desc: "Выиграть в КНБ 5 раз", icon: "🏆", required: 5, type: "rpsWins", current: 0, unlocked: false },
+    { id: 4, name: "Энтузиаст", desc: "Сыграть 10 игр", icon: "🎯", required: 10, type: "gamesPlayed", current: 0, unlocked: false }
+  ];
+
+  // Загрузка сохранений
+  function loadGameData() {
+    const saved = localStorage.getItem('gamepocket_stats');
+    if(saved) {
+      try {
+        const data = JSON.parse(saved);
+        playerStats = data.playerStats || playerStats;
+        achievements = data.achievements || achievements;
+      } catch(e) {}
+    }
+    updateAllUI();
+  }
+
+  function saveGameData() {
+    localStorage.setItem('gamepocket_stats', JSON.stringify({
+      playerStats: playerStats,
+      achievements: achievements
+    }));
+  }
+
+  function updateAllUI() {
+    document.getElementById('totalScore').innerText = playerStats.totalScore;
+    document.getElementById('gamesPlayed').innerText = playerStats.gamesPlayed;
+    updateAchievementsUI();
+    updateGamesGrid();
+    checkAllAchievements();
+  }
+
+  function updateGamesGrid() {
+    const grid = document.getElementById('gamesGrid');
+    if(!grid) return;
+    grid.innerHTML = '';
+    games.forEach(game => {
+      const card = document.createElement('div');
+      card.className = 'game-card';
+      card.innerHTML = `
+        <div class="game-icon">${game.icon}</div>
+        <div class="game-title">${game.name}</div>
+        <div class="game-score">+${game.basePoints} очков</div>
+        <div class="play-badge">▶</div>
+      `;
+      card.onclick = () => openGame(game.id);
+      grid.appendChild(card);
+    });
+  }
+
+  function updateAchievementsUI() {
+    const container = document.getElementById('achievementsList');
+    if(!container) return;
+    container.innerHTML = '';
+    let unlockedCount = 0;
+    achievements.forEach(ach => {
+      const currentVal = getAchievementCurrent(ach);
+      ach.current = currentVal;
+      const unlocked = currentVal >= ach.required;
+      if(unlocked && !ach.unlocked) {
+        ach.unlocked = true;
+        showAchievementToast(ach.name);
+        unlockedCount++;
+      } else if(unlocked) {
+        unlockedCount++;
+      }
+      const percent = Math.min(100, (currentVal / ach.required) * 100);
+      const item = document.createElement('div');
+      item.className = 'achievement-item';
+      item.style.opacity = unlocked ? '1' : '0.5';
+      item.innerHTML = `
+        <div class="achievement-icon">${ach.icon}</div>
+        <div class="achievement-info">
+          <div class="achievement-name">${ach.name} ${unlocked ? '✓' : ''}</div>
+          <div class="achievement-desc">${ach.desc}</div>
+        </div>
+        <div class="achievement-progress">${currentVal}/${ach.required}</div>
+      `;
+      container.appendChild(item);
+    });
+    document.getElementById('achievementsCount').innerText = achievements.filter(a => a.unlocked).length;
+  }
+
+  function getAchievementCurrent(ach) {
+    switch(ach.type) {
+      case 'gamesPlayed': return playerStats.gamesPlayed;
+      case 'clickerScore': return playerStats.clickerHighScore;
+      case 'guessWins': return playerStats.guessWins;
+      case 'rpsWins': return playerStats.rpsWins;
+      default: return 0;
+    }
+  }
+
+  function checkAllAchievements() {
+    achievements.forEach(ach => {
+      const val = getAchievementCurrent(ach);
+      if(val >= ach.required && !ach.unlocked) {
+        ach.unlocked = true;
+        showAchievementToast(ach.name);
+      }
+    });
+    updateAchievementsUI();
+    saveGameData();
+  }
+
+  function showAchievementToast(name) {
+    const toast = document.getElementById('achievementToast');
+    toast.innerText = `🏆 Достижение: ${name}!`;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  function addPoints(points) {
+    playerStats.totalScore += points;
+    playerStats.gamesPlayed++;
+    updateAllUI();
+    saveGameData();
+  }
+
+  // Логика игр
+  let currentGameId = null;
+  let clickerCount = 0;
+  let guessNumber = 0;
+  let rpsResult = '';
+
+  function openGame(gameId) {
+    currentGameId = gameId;
+    const modal = document.getElementById('gameModal');
+    const gameTitle = document.getElementById('modalGameTitle');
+    const playArea = document.getElementById('gamePlayArea');
+    
+    if(gameId === 0) {
+      gameTitle.innerText = 'Кликер ⚡';
+      clickerCount = 0;
+      playArea.innerHTML = `
+        <div class="clicker-score" id="clickerScore">0</div>
+        <button class="clicker-btn" id="clickerBtn">🖱️</button>
+        <button class="close-game" id="gameFinishBtn" style="background:#ff6b6b; margin-top:10px;">Забрать очки</button>
+      `;
+      setTimeout(() => {
+        const btn = document.getElementById('clickerBtn');
+        const finishBtn = document.getElementById('gameFinishBtn');
+        if(btn) btn.onclick = () => {
+          clickerCount++;
+          document.getElementById('clickerScore').innerText = clickerCount;
+        };
+        if(finishBtn) finishBtn.onclick = () => {
+          const pointsEarned = Math.floor(clickerCount / 2) + 1;
+          addPoints(pointsEarned);
+          if(clickerCount > playerStats.clickerHighScore) {
+            playerStats.clickerHighScore = clickerCount;
+            saveGameData();
+            updateAllUI();
+          }
+          modal.classList.remove('open');
+          showToastGame(`Заработано ${pointsEarned} очков!`);
+        };
+      }, 20);
+    } 
+    else if(gameId === 1) {
+      gameTitle.innerText = 'Угадай число 🔢';
+      guessNumber = Math.floor(Math.random() * 10) + 1;
+      let attempts = 0;
+      playArea.innerHTML = `
+        <div style="font-size:14px">Я загадал число от 1 до 10</div>
+        <input type="number" id="guessInput" style="padding:12px; border-radius:40px; border:none; width:80%; text-align:center; font-size:18px;">
+        <button id="guessBtn" style="background:#ffd93d; border:none; padding:10px 30px; border-radius:40px; font-weight:bold;">Проверить</button>
+        <div id="guessMessage" style="font-size:13px"></div>
+        <button id="guessFinishGame" style="background:#ff6b6b; margin-top:10px; padding:8px 20px; border-radius:40px;">Завершить и забрать бонус</button>
+      `;
+      setTimeout(() => {
+        const guessBtn = document.getElementById('guessBtn');
+        const finishBtn = document.getElementById('guessFinishGame');
+        const input = document.getElementById('guessInput');
+        const msgDiv = document.getElementById('guessMessage');
+        let winHappened = false;
+        if(guessBtn) guessBtn.onclick = () => {
+          const val = parseInt(input.value);
+          if(isNaN(val)) return;
+          attempts++;
+          if(val === guessNumber) {
+            msgDiv.innerText = '🎉 Угадал! +5 очков!';
+            winHappened = true;
+            addPoints(5);
+            playerStats.guessWins++;
+            saveGameData();
+            updateAllUI();
+            modal.classList.remove('open');
+            showToastGame('Победа! +5 очков');
+          } else if(val > guessNumber) {
+            msgDiv.innerText = '📈 Меньше!';
+          } else {
+            msgDiv.innerText = '📉 Больше!';
+          }
+        };
+        if(finishBtn) finishBtn.onclick = () => {
+          if(!winHappened) {
+            addPoints(1);
+            showToastGame('Увы, но +1 за попытку');
+          }
+          modal.classList.remove('open');
+        };
+      }, 20);
+    }
+    else if(gameId === 2) {
+      gameTitle.innerText = 'Камень-ножницы ✂️';
+      playArea.innerHTML = `
+        <div style="display:flex; gap:12px; justify-content:center;">
+          <button data-choice="0" class="rps-btn" style="background:#3b82f6; padding:12px 18px; border-radius:50px;">🪨 Камень</button>
+          <button data-choice="1" class="rps-btn" style="background:#3b82f6; padding:12px 18px; border-radius:50px;">✂️ Ножницы</button>
+          <button data-choice="2" class="rps-btn" style="background:#3b82f6; padding:12px 18px; border-radius:50px;">📄 Бумага</button>
+        </div>
+        <div id="rpsResult" style="margin-top:16px;"></div>
+        <button id="rpsFinish" style="background:#ff6b6b; margin-top:12px; padding:8px 28px; border-radius:40px;">Завершить</button>
+      `;
+      setTimeout(() => {
+        let winGiven = false;
+        const btns = document.querySelectorAll('.rps-btn');
+        const resDiv = document.getElementById('rpsResult');
+        btns.forEach(btn => {
+          btn.onclick = (e) => {
+            if(winGiven) return;
+            const player = parseInt(btn.getAttribute('data-choice'));
+            const bot = Math.floor(Math.random() * 3);
+            const choices = ['🪨 Камень', '✂️ Ножницы', '📄 Бумага'];
+            if(player === bot) {
+              resDiv.innerHTML = `Ничья! Бот выбрал ${choices[bot]}. Попробуй еще!`;
+            } else if((player===0 && bot===1) || (player===1 && bot===2) || (player===2 && bot===0)) {
+              resDiv.innerHTML = `🎉 Ты выиграл! Бот: ${choices[bot]}. +10 очков!`;
+              addPoints(10);
+              playerStats.rpsWins++;
+              saveGameData();
+              updateAllUI();
+              winGiven = true;
+              showToastGame('Победа +10 очков');
+              setTimeout(() => document.getElementById('gameModal').classList.remove('open'), 1200);
+            } else {
+              resDiv.innerHTML = `😵 Поражение. Бот: ${choices[bot]}. - без очков, но попробуй еще раз!`;
+            }
+          };
+        });
+        const finishRps = document.getElementById('rpsFinish');
+        if(finishRps) finishRps.onclick = () => {
+          if(!winGiven) {
+            addPoints(1);
+            showToastGame('Сыграно +1 очко');
+          }
+          modal.classList.remove('open');
+        };
+      }, 20);
+    }
+    modal.classList.add('open');
+  }
+
+  function showToastGame(msg) {
+    const t = document.createElement('div');
+    t.innerText = msg;
+    t.style.position = 'fixed';
+    t.style.bottom = '100px';
+    t.style.left = '20px';
+    t.style.right = '20px';
+    t.style.background = '#ffd93d';
+    t.style.color = '#1a1f2f';
+    t.style.padding = '12px';
+    t.style.borderRadius = '40px';
+    t.style.textAlign = 'center';
+    t.style.fontWeight = 'bold';
+    t.style.zIndex = '2000';
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 1800);
+  }
+
+  document.getElementById('closeGameBtn').addEventListener('click', () => {
+    document.getElementById('gameModal').classList.remove('open');
+  });
+  
+  // навигация
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const nav = btn.getAttribute('data-nav');
+      if(nav === 'profile') showToastGame('👤 Ваш профиль: уровень растет с очками');
+      if(nav === 'rating') showToastGame('🏆 Лидеры: Вы на первом месте!');
+    });
+  });
+
+  loadGameData();
+  updateGamesGrid();
+</script>
+</body>
+</html>
